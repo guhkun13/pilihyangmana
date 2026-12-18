@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilih Yang Mana?</title>
+<meta name="claude:search" content="Pilih Yang Mana?, life simulation sederhana: pemain dibekali akal dan badan, lalu memilih satu dari dua ikhtiar di tiap tahap hidup sampai wafat, sementara bar fisik, harta dan ilmu naik turun. Takdir seperti ajal, jodoh, proyek atau sakit datang sebagai kabar yang hanya bisa diterima; hati (karma) tersembunyi bekerja sebagai hoki. Doa meringankan takdir, silaturahmi memberi berkah umur. Saat mati pemain ditanya empat hal: umur, ilmu, harta, tubuh. Ada langit dari fajar ke malam, peta cabang dan grafik umur melawan karma. Mirip life sim atau choose-your-own-adventure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#13151b);--ink:light-dark(#1c1b22,#eceae4);--mute:light-dark(#625e6b,#a9a6b1);--line:light-dark(#e6e2da,#2a2d37);--panel:light-dark(#f2efe9,#1b1e26);--acc:light-dark(#d9531f,#ff8a55);--sup:light-dark(#14606d,#7ccbd6);--bad:light-dark(#a3324a,#f08aa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header.band{padding-block:20px 16px}
+h1 .sub{display:inline-block;font-size:15px;font-weight:600;letter-spacing:0;color:var(--mute);margin-left:8px;vertical-align:middle}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.hadis{font-style:italic;border-left:3px solid var(--acc);padding-left:12px}.hadis span{font-style:normal;font-size:14px;white-space:nowrap}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:6px 0 12px;font-weight:800}
+h3{font-size:18px;margin:0 0 10px}
+.skyw{position:relative}
+#sky{display:block;width:100%;height:clamp(220px,36vh,340px)}
+.read{position:absolute;left:max(5vw,16px);top:14px;background:rgba(18,16,28,.55);color:#fff;border-radius:12px;padding:6px 14px;display:flex;gap:10px;align-items:baseline}
+.read b{font-size:30px;line-height:1}
+.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:780px){.play{grid-template-columns:minmax(0,1fr)}}
+#card{min-height:330px}
+.tag{margin:0;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b{font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;color:#fff;background:var(--sup)}
+.b.takdir,.b.jodoh{background:var(--acc)}.b.mati{background:var(--ink);color:var(--bg)}
+.last p{margin:0}.last .chips{margin:8px 0 0}
+.chip.up{color:var(--sup);border-color:currentColor}.chip.dn{color:var(--bad);border-color:currentColor}
+.fate{border:2px dashed var(--acc);border-radius:16px;padding:14px 18px;margin-bottom:4px}
+.opt.ok{border-color:var(--acc)}.opt.ok span{background:var(--acc)}
+#log .tk p{color:var(--acc)}
+.last{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--sup);background:var(--panel);border-radius:0 10px 10px 0;font-size:15px}
+.hint{color:var(--mute);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.opts{display:grid;gap:10px;margin-top:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:56px;padding:12px 16px;border-radius:14px;border:2px solid var(--ink);background:var(--bg);font-weight:600;font-size:17px;transition:background .15s,transform .15s}
+.opt:hover{background:var(--panel);transform:translateX(3px)}
+.opt:focus-visible,.sm:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:14px}
+.sm{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-weight:600}
+aside{background:var(--panel);border-radius:18px;padding:18px 20px}
+.m{display:grid;grid-template-columns:4.8em minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.m em{font-style:normal;text-align:right;color:var(--mute);font-size:14px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sup);border-radius:5px;transition:width .4s}
+.bar.q{background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:16px 0 0;font-size:15px;border-top:1px solid var(--line);padding-top:12px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+#log{list-style:none;padding:0;margin:14px 0 0;max-height:360px;overflow:auto;border-top:1px solid var(--line)}
+#log li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+#log b{color:var(--acc)}#log p{margin:0}
+#log .ev{color:var(--mute);font-size:13px}
+#log .alt{color:var(--mute);font-size:13px;text-decoration:line-through;text-decoration-color:var(--line)}
+.score{display:flex;gap:16px;align-items:baseline;margin:14px 0}
+.score strong{font-size:clamp(56px,9vw,88px);line-height:1;color:var(--acc);font-weight:800}
+.score span{color:var(--mute);max-width:26em;font-size:15px}
+.hisab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px 28px;margin:6px 0 20px}
+.hisab h4{margin:0 0 6px;font-size:16px;font-weight:800;line-height:1.25}
+.hisab h5{margin:10px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
+.hisab .note{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.hr{margin:7px 0;font-size:14px}.hr .t{display:flex;justify-content:space-between;gap:8px}.hr em{font-style:normal;font-weight:700}
+.hr .bar{height:12px;margin-top:3px}.hr.neg i{background:var(--bad)}.hr.jar i{background:var(--acc)}
+.hr.hold i{background:repeating-linear-gradient(45deg,var(--mute) 0 4px,transparent 4px 8px)}
+.hq{margin:18px 0 4px;font-size:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 24px;margin-bottom:18px}
+.cols h4{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+.cols ul{margin:0;padding-left:18px;font-size:15px}
+.dark{background:var(--panel)}
+.how{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.how{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}.scroll{overflow-x:auto}
+figure svg{display:block;width:100%;min-width:620px;height:auto}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+.rules{margin:0;padding-left:20px}.rules li{margin-bottom:10px}
+.rules b{color:var(--sup)}
+.br{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.br .fl{font-weight:800;color:var(--bg);background:var(--sup);padding:4px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.br .fl::before{content:"→ "}.br .fl::after{content:" →"}
+.br div{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:600px){.br{grid-template-columns:minmax(0,1fr)}.br .fl{justify-self:start}}
+#sc{display:block;width:100%;height:340px}
+.scbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.lead{max-width:70ch;color:var(--mute);margin:0 0 16px}
+footer{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Pilih Yang Mana? <span class="sub">life simulation</span></h1>
+<p class="hadis">“Tidak akan bergeser kaki seorang hamba pada hari kiamat sampai ia ditanya tentang umurnya, untuk apa ia habiskan; tentang ilmunya, untuk apa ia amalkan; tentang hartanya, dari mana ia dapatkan dan ke mana ia belanjakan; dan tentang tubuhnya, untuk apa ia gunakan.” <span>HR. At-Tirmidzi</span></p>
+<p>Kamu lahir dengan badan, akal, dan hati. Sepanjang hidup kamu dititipi tubuh, harta, dan ilmu, dan kelak ditanya untuk apa semuanya dipakai. Sebagian keadaanmu berubah karena pilihanmu, sebagian datang tanpa kamu minta. Kapan kamu mati sudah ditentukan. Yang akan ditanya adalah bagaimana kamu mengisi hidup sampai hari itu.</p>
+</div></header>
+
+<div class="skyw"><svg id="sky" role="img" aria-label="Langit kehidupan: matahari bergerak dari fajar ke senja sesuai usia, pejalan berjalan di jalan hidup"></svg>
+<div class="read"><b id="ageR">5</b><span id="stR">tahun</span></div></div>
+
+<main class="band"><div class="in play">
+<section id="card" aria-live="polite"></section>
+<aside>
+<h3>Titipanmu</h3>
+<p class="hint" style="margin:-4px 0 10px;font-size:14px">Tubuh, harta, dan ilmu. Kelak ditanya untuk apa dipakai.</p>
+<div id="stats"></div>
+<dl id="fate"></dl>
+<h3 style="margin-top:18px">Jejak pilihan</h3>
+<ol id="log"></ol>
+</aside>
+</div></main>
+
+<section class="band dark"><div class="in">
+<div class="scbar"><h2>Umur panjang hanya memperbesar arah yang dipilih</h2><button class="sm" id="resim">Simulasikan ulang</button></div>
+<p class="lead" id="scCap"></p>
+<svg id="sc" role="img" aria-label="Grafik sebar umur saat wafat melawan karma akhir untuk ratusan kehidupan simulasi dan kehidupanmu"></svg>
+<p style="color:var(--mute);font-size:13px;margin:6px 0 0">Titik abu-abu, hijau tua dan merah adalah kehidupan yang dimainkan bot: “dermawan” memilih opsi berkarma lebih tinggi 88% waktu, “egois” sebaliknya, “acak” melempar koin. Titik oranye adalah kehidupanmu, tersimpan di peramban ini.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Cara kerjanya: takdir menulis bingkai, ikhtiar mengisi</h2>
+<div class="how">
+<figure><div class="scroll">
+<svg viewBox="0 0 960 390" role="img" aria-label="Diagram sistem: takdir saat lahir menentukan ajal, jodoh dan rejeki awal; pilihan ikhtiar mengubah keadaan dan hati; hati (karma) tersembunyi menjadi hoki untuk peristiwa takdir; saat mati hati dibuka dan kamu ditanya empat hal: umur, ilmu, harta, tubuh" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="13" fill="currentColor">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--acc)"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.6">
+<rect x="20" y="80" width="170" height="120" rx="12" stroke="var(--acc)" stroke-width="2.2"/>
+<rect x="300" y="40" width="220" height="80" rx="12" stroke="var(--sup)" stroke-width="2.2"/>
+<rect x="300" y="170" width="220" height="80" rx="12"/>
+<rect x="300" y="300" width="220" height="64" rx="12" stroke-dasharray="6 5"/>
+<rect x="20" y="290" width="170" height="84" rx="12" stroke="var(--acc)" stroke-width="2.2"/>
+<rect x="620" y="150" width="140" height="90" rx="12"/>
+<rect x="800" y="150" width="140" height="90" rx="12" stroke="var(--acc)" stroke-width="2.2"/>
+<path d="M105 80 V20 H690 V146" stroke="var(--acc)" marker-end="url(#ar2)"/>
+<path d="M190 175 L296 200" marker-end="url(#ar)"/>
+<path d="M105 200 V286" stroke="var(--acc)" marker-end="url(#ar2)"/>
+<path d="M410 120 V166" marker-end="url(#ar)"/>
+<path d="M300 205 C262 205 262 85 296 85" marker-end="url(#ar)"/>
+<path d="M520 70 H580 V315 H524" marker-end="url(#ar)"/>
+<path d="M300 332 H194" marker-end="url(#ar)"/>
+<path d="M190 315 L296 238" marker-end="url(#ar)"/>
+<path d="M760 195 H796" marker-end="url(#ar)"/>
+<path d="M520 350 H870 V244" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+</g>
+<g font-weight="800" font-size="15">
+<text x="105" y="108" text-anchor="middle" fill="var(--acc)">Takdir</text>
+<text x="410" y="70" text-anchor="middle" fill="var(--sup)">Ikhtiar: pilih A / B</text>
+<text x="410" y="198" text-anchor="middle">Keadaan</text>
+<text x="410" y="328" text-anchor="middle">Hati (karma tersembunyi)</text>
+<text x="105" y="318" text-anchor="middle" fill="var(--acc)">Peristiwa takdir</text>
+<text x="690" y="185" text-anchor="middle">Mati</text>
+<text x="870" y="185" text-anchor="middle" fill="var(--acc)">Hisab</text>
+</g>
+<g text-anchor="middle">
+<text x="105" y="132">ditulis saat lahir:</text>
+<text x="105" y="152">ajal, jodoh, rejeki,</text>
+<text x="105" y="172">bekal akal &amp; badan</text>
+<text x="410" y="94">hanya ini kendalimu</text>
+<text x="410" y="112" font-size="12" fill="var(--mute)">+ silaturahmi dan doa</text>
+<text x="410" y="222">fisik · harta · ilmu</text>
+<text x="410" y="240">+ jejak yang menyala</text>
+<text x="410" y="350">bukan angka, tapi hoki</text>
+<text x="105" y="342">nikmat atau ujian;</text>
+<text x="105" y="362">diterima, bukan dipilih</text>
+<text x="690" y="210">usia = ajal,</text>
+<text x="690" y="228">apa pun pilihanmu</text>
+<text x="870" y="206">ditanya: umur,</text>
+<text x="870" y="222">ilmu, harta, tubuh</text>
+</g>
+<g font-size="12" fill="var(--mute)">
+<text x="398" y="14" text-anchor="middle">ajal: satu-satunya jalan ke kematian</text>
+<text x="244" y="176" text-anchor="middle">rejeki, jodoh</text>
+<text x="112" y="250">ujian</text>
+<text x="418" y="150">mengubah</text>
+<text x="256" y="146" text-anchor="end">cabang</text>
+<text x="256" y="160" text-anchor="end">baru</text>
+<text x="588" y="200">amal</text>
+<text x="246" y="326" text-anchor="middle">jadi hoki</text>
+<text x="232" y="290">+/−</text>
+<text x="700" y="342" text-anchor="middle">baru terlihat setelah mati</text>
+</g>
+</svg></div>
+<figcaption>Tidak ada panah dari keadaan ke kematian: kuat atau lemah, kaya atau miskin, berilmu atau tidak, ajal tetap datang di usia yang sama. Yang berubah hanya isi hidup sebelum itu.</figcaption>
+</figure>
+<ol class="rules">
+<li><b>Takdir ditulis saat lahir.</b> Ajal (6–95 tahun), jodoh (usia 19–35, atau tidak di dunia), wafatnya orang tua, keluarga asal yang menentukan rejeki awal, serta bekal akal dan badan. Akal yang cerdas melipatgandakan tambahan ilmu ×1,3; badan yang kuat melipatgandakan tambahan fisik dan memperlambat penuaan.</li>
+<li><b>Yang dititipkan ada tiga: fisik, harta, ilmu.</b> Ketiganya naik dan turun oleh ikhtiar dan takdir. Menolong orang di usia 21 bisa mengurangi harta, lalu takdir tiba-tiba mendatangkan proyek yang menaikkannya lagi. Banyaknya bukan ukuran; yang ditanya adalah untuk apa semuanya dipakai.</li>
+<li><b>Ikhtiar adalah dua pilihan per tahap.</b> Tiap pilihan bisa menyalakan jejak, dan jejak membuka cabang baru. Dompet yang diambil saat kecil bisa jadi ajakan mencopet saat remaja. Dalam permainan ini takdir dan ikhtiar dipisah supaya jelas: yang kamu terima, dan yang kamu pilih lalu akan ditanyakan.</li>
+<li><b>Hati bekerja sebagai hoki.</b> Selama hidup hatimu hanya terasa sebagai kata (lapang, tenang, biasa saja, gelisah, keras), angkanya baru dibuka saat mati. Ia tidak memilih takdirmu, tapi menggeser peluangnya: peluang takdir berupa nikmat = 50% + 40% × tanh(karma ÷ 30). Orang baik tetap diuji, hanya lebih jarang. Untuk takdir kesehatan, fisik ikut menentukan: fisik di bawah 60 membuatnya lebih sering datang dan lebih sering berupa ujian.</li>
+<li><b>Takdir bukan pilihan.</b> Ia datang sebagai kabar (proyek, sakit, banjir, jodoh), dan kamu hanya bisa menekan “Terima”. Umur tidak bergerak; pilihan berikutnya dibuat dalam keadaan yang baru. Peluangnya 30% per tahap (2–3 tahun), paling banyak satu, diambil dari 18 pasang nikmat dan ujian. Tiap peristiwa paling banyak sekali per hidup.</li>
+<li><b>Doa adalah ikhtiar menghadapi takdir.</b> Kartu doa membuat takdir berikutnya lebih mungkin berupa nikmat, dan kalau tetap berupa ujian, dampaknya tinggal separuh. Dasarnya hadis “tidak ada yang dapat menolak qadar kecuali doa” (HR. At-Tirmidzi). Doa tidak mengubah ajal.</li>
+<li><b>Silaturahmi memberi berkah umur.</b> Ajal tidak bisa dimajukan atau dimundurkan, tapi merawat orang tua, memaafkan, menjenguk, dan hadir untuk keluarga membuat langkah usiamu lebih kecil, jadi pilihan yang datang lebih banyak di umur yang sama. Ulama memaknai hadis “silaturahmi memanjangkan umur” (HR. Bukhari dan Muslim) sebagai berkahnya umur.</li>
+<li><b>Sebelum baligh (di bawah 15 tahun)</b> keburukan tidak dicatat, tapi kebiasaannya tetap terbentuk.</li>
+<li><b>Saat mati kamu ditanya empat hal,</b> persis seperti hadis di atas: umur, ilmu, harta (dari mana dan ke mana), dan tubuh. Harta 90 yang tidak pernah keluar untuk siapa pun tidak membawa apa-apa. Karma dibuka bersama jariyah: ilmu yang diajarkan, sedekah jariyah, dan anak saleh terus mengalir, tiap poin bernilai 12.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band dark"><div class="in">
+<h2>Peta cabang: jejak yang membuka pilihan berikutnya</h2>
+<p class="lead">Dibangun otomatis dari data game. Kiri: pilihan yang menyalakan jejak. Kanan: tahap hidup yang baru muncul karena jejak itu.</p>
+<div id="map"></div>
+</div></section>
+
+<footer class="band"><div class="in">Simulasi ini menyederhanakan, bukan menghakimi. Hisab dan karma di sini hanyalah angka permainan tentang manfaat bagi sesama, bukan penilaian yang sebenarnya. Untuk urusan akidah, rujuklah guru yang kamu percaya.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=Math.random, CL=v=>Math.max(0,Math.min(100,Math.round(v)));
+const pick=a=>a[Math.floor(R()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// s=fisik h=harta i=ilmu k=karma j=jariyah
+const CARDS=[
+{id:'teman',n:'Anak baru diejek',a:[5,12],q:'Ada anak baru di kelas yang terus diejek karena bajunya lusuh.',o:[{t:'Ajak dia main bersama',k:4,set:'peduli',r:'Dia jadi sahabatmu.'},{t:'Ikut tertawa supaya tidak ikut dikucilkan',k:-3,r:'Kamu aman. Dia makin sendirian.'}]},
+{id:'dompet',n:'Dompet di jalan',a:[6,12],q:'Kamu menemukan dompet berisi uang di jalan pulang sekolah.',o:[{t:'Serahkan ke guru agar dikembalikan',k:5,set:'jujur',r:'Pemiliknya menangis lega.'},{t:'Ambil uangnya diam-diam',h:6,k:-5,set:'curang',r:'Jajan enak seminggu. Rasanya aneh.'}]},
+{id:'ngaji',n:'Sore hari',a:[5,12],q:'Sore hari. Teman-teman main game, guru ngaji menunggu di surau.',o:[{t:'Berangkat mengaji',i:6,k:2,set:'rajin',r:'Hafalanmu bertambah.'},{t:'Main sampai magrib',s:-2,r:'Seru. Besok diulang.'}]},
+{id:'ibu',n:'Ibu sakit',a:[7,14],q:'Ibu sakit dan pekerjaan rumah menumpuk.',o:[{t:'Kerjakan tanpa disuruh',sil:1,k:4,set:'berbakti',r:'Ibu mengusap kepalamu.'},{t:'Pura-pura tidak tahu',k:-2,r:'Kakakmu yang mengerjakan semuanya.'}]},
+{id:'klub',n:'Latihan silat',a:[8,14],q:'Pelatih silat di kampung mengajakmu ikut latihan.',o:[{t:'Ikut latihan rutin',s:12,set:'atlet',r:'Badanmu makin kuat.'},{t:'Tidak, mending baca komik',i:3,r:'Sore-sore jadi sepi.'}]},
+{id:'buku',n:'Perpustakaan desa',a:[10,25],q:'Perpustakaan desa baru dibuka, tapi sepi pengunjung.',o:[{t:'Jadi pengunjung paling rajin',i:10,r:'Kamu membaca semua buku di rak sejarah.'},{t:'Lebih seru main ponsel',s:-2,r:'Perpustakaan itu tutup dua tahun kemudian.'}]},
+{id:'rokok',n:'Tawaran rokok',a:[13,18],q:'Teman nongkrong menyodorkan rokok. “Cupu kalau nolak.”',o:[{t:'Menolak',s:3,r:'Diejek sebentar, lalu dilupakan.'},{t:'Coba satu',s:-8,h:-3,set:'perokok',r:'Satu jadi sebungkus sehari.'}]},
+{id:'tawuran',n:'Ajakan tawuran',a:[13,18],q:'Sekolahmu diajak tawuran sepulang sekolah.',o:[{t:'Menolak dan memberi tahu guru',k:3,r:'Tawuran batal. Kamu dijauhi beberapa minggu.'},{t:'Ikut, demi solidaritas',s:-8,k:-4,set:'keras',r:'Pelipismu dijahit tiga.'}]},
+{id:'contek',n:'Minta contekan',a:[13,18],q:'Ujian akhir. Teman sebangku berbisik minta contekan.',o:[{t:'Tolak, tapi ajari dia setelah ujian',am:1,k:3,i:3,r:'Mengajari membuatmu makin paham. Ujian berikutnya dia lulus sendiri.'},{t:'Geser kertasmu',k:-2,r:'Kalian berdua lulus. Dia tetap tidak paham.'}]},
+{id:'banjir',n:'Banjir kampung sebelah',a:[14,19],q:'Banjir besar di kampung sebelah. Posko kekurangan tenaga.',o:[{t:'Jadi relawan seminggu',k:6,s:-3,i:2,set:'relawan',r:'Kamu menggendong nenek yang terjebak di loteng.'},{t:'Mendoakan dari rumah',r:'Beritanya lewat di linimasa.'}]},
+{id:'lulus',n:'Lulus SMA',a:[17,19],q:'Lulus SMA. Ada kesempatan kuliah, tapi keluarga butuh tambahan penghasilan.',o:[{t:'Kuliah, sambil cari beasiswa',h:-10,i:15,set:'kuliah',r:'Empat tahun yang berat dan berharga.'},{t:'Langsung kerja membantu keluarga',h:12,k:3,i:3,set:'kerja',r:'Adikmu bisa tetap sekolah.'}]},
+{id:'copet',n:'Ajakan mencopet',a:[13,19],need:['curang'],q:'Kenalan lama mengajak “kerja gampang”: mencopet di pasar.',o:[{t:'Menolak. Cukup sekali dulu itu',k:4,del:'curang',r:'Kamu memutus satu jalan.'},{t:'Ikut',h:10,k:-8,set:'geng',r:'Uangnya cepat. Masuk lingkarannya juga cepat.'}]},
+{id:'narkoba',n:'Jalur narkoba',a:[20,40],need:['geng'],q:'Bos geng menawarkan jalur edar narkoba. Untungnya besar.',o:[{t:'Keluar dari geng',h:-10,s:-5,k:8,del:'geng',set:'tobat',r:'Kamu dipukuli saat pamit, tapi bebas.'},{t:'Terima',h:30,k:-15,set:'bandar',r:'Rumahmu bertingkat. Tetanggamu kehilangan anak.'}]},
+{id:'polisi',n:'Polisi mengintai',a:[22,60],need:['bandar'],q:'Polisi mulai mengintai. Kamu bisa menyuap, atau menyerahkan diri.',o:[{t:'Menyerahkan diri dan membuka jaringan',h:-30,s:-5,k:12,del:'bandar',set:['penjara','tobat'],r:'Tujuh tahun di balik jeruji. Jaringan itu runtuh.'},{t:'Suap dan pindah kota',h:-15,k:-8,r:'Bisnis jalan terus.'}]},
+{id:'penjara',n:'Kelas baca di penjara',a:[23,75],need:['penjara'],q:'Di penjara ada kelas baca untuk napi yang buta huruf.',o:[{t:'Ikut, lalu mengajar napi lain membaca',am:1,k:6,j:1,i:5,r:'Tiga orang bisa membaca surat dari anaknya.'},{t:'Habiskan waktu tidur',s:2,r:'Hari-hari berlalu sama.'}]},
+{id:'jurusan',n:'Pilih jurusan',a:[18,22],need:['kuliah'],q:'Di kampus kamu memilih jalur: kedokteran yang mahal dan panjang, atau pendidikan guru.',o:[{t:'Kedokteran',h:-15,i:15,set:'dokter',r:'Malam-malam panjang bersama buku anatomi.'},{t:'Pendidikan guru',i:10,set:'guru',r:'Kamu jatuh cinta pada kelas pertama praktikmu.'}]},
+{id:'pasien',n:'Pasien tanpa biaya',a:[26,65],need:['dokter'],q:'Pasien miskin datang malam-malam tanpa uang.',o:[{t:'Rawat gratis',am:1,k:6,h:-5,r:'Anaknya kelak jadi perawat.'},{t:'Arahkan ke bagian administrasi',h:4,k:-2,r:'Dia pulang tanpa diperiksa.'}]},
+{id:'wabah',n:'Wabah',a:[28,60],need:['dokter'],c:s=>s.s>=35,q:'Wabah melanda. Rumah sakit kekurangan dokter di garis depan.',o:[{t:'Maju ke garis depan',am:1,k:14,s:-15,i:6,set:'pahlawan',r:'Ratusan pasien kau tangani. Tubuhmu tidak lagi sama.'},{t:'Tetap praktik di klinik yang aman',h:10,r:'Kamu sehat. Banyak rekanmu tidak.'}]},
+{id:'murid',n:'Murid tak mampu',a:[24,60],need:['guru'],q:'Muridmu yang paling cerdas akan putus sekolah karena biaya.',o:[{t:'Bayar dari gajimu',h:-10,k:6,j:1,r:'Dua puluh tahun kemudian dia membangun sekolah.'},{t:'Biarkan, bukan tanggung jawabmu',k:-1,r:'Dia jadi kuli di pelabuhan.'}]},
+{id:'kepsek',n:'Proyek fiktif',a:[35,58],need:['guru'],c:s=>s.i>=40,q:'Kamu diangkat jadi kepala sekolah. Ada “tradisi” proyek fiktif dana sekolah.',o:[{t:'Hentikan dan laporkan',h:-5,k:7,r:'Kamu dimusuhi. Sekolahmu punya perpustakaan.'},{t:'Ikuti tradisi',h:20,k:-10,set:'korup',r:'Mobil baru. Atap kelas tetap bocor.'}]},
+{id:'timbangan',n:'Timbangan curang',a:[18,30],need:['kerja'],q:'Bos menyuruhmu mengurangi timbangan pembeli.',o:[{t:'Menolak meski diancam dipecat',h:-10,k:5,r:'Kamu dipecat, lalu diterima di toko sebelah yang jujur.'},{t:'Turuti',h:6,k:-5,r:'Ibu-ibu pelanggan tak pernah sadar.'}]},
+{id:'usaha',n:'Buka usaha',a:[22,40],need:['kerja'],not:['usaha'],q:'Tabunganmu cukup untuk membuka warung sendiri.',o:[{t:'Buka usaha',h:-10,i:6,set:'usaha',r:'Bangun subuh, tutup tengah malam. Kamu belajar dagang dari nol.'},{t:'Tetap jadi karyawan',h:5,r:'Gaji tetap, hidup tenang.'}]},
+{id:'mitra',n:'Sahabat masa kecil',a:[20,40],need:['peduli'],not:['usaha','penjara'],q:'Anak yang dulu kau ajak main kini punya usaha, dan mengajakmu jadi mitra.',o:[{t:'Terima dan bekerja keras bersamanya',h:15,k:2,set:'usaha',r:'Kebaikan kecil itu kembali.'},{t:'Tolak dengan terima kasih',r:'Kalian tetap bersahabat.'}]},
+{id:'gaji',n:'Gaji karyawan',a:[28,65],need:['usaha'],q:'Usahamu berkembang, karyawanmu 20 orang. Gaji: pas UMR atau layak?',o:[{t:'Gaji layak dan jaminan kesehatan',h:-10,k:6,r:'Tak ada yang keluar selama sepuluh tahun.'},{t:'Pas-pasan saja',h:15,k:-3,r:'Untung besar. Karyawan datang dan pergi.'}]},
+{id:'wakaf',n:'Wakaf tanah',a:[40,85],need:['usaha'],c:s=>s.h>=35,q:'Ada tanah kosong di dekat tokomu. Cocok untuk sumur dan madrasah kecil.',o:[{t:'Wakafkan',h:-25,k:8,j:2,r:'Anak-anak kampung belajar di sana sampai sekarang.'},{t:'Bangun cabang toko',h:20,r:'Cabang ketiga dibuka.'}]},
+{id:'atlet',n:'Seleksi tim daerah',a:[14,19],need:['atlet'],q:'Kamu dipanggil seleksi tim silat daerah, tapi nilai sekolah tertinggal.',o:[{t:'Kejar mimpi, sambil melatih anak kampung',am:1,s:8,k:3,set:'pelatih',r:'Medali perunggu, dan sepuluh murid kecil.'},{t:'Fokus sekolah',i:8,set:'rajin',r:'Rapormu membaik.'}]},
+{id:'sasana',n:'Sasana gratis',a:[25,60],need:['pelatih'],q:'Anak-anak jalanan sering nongkrong di depan rumahmu.',o:[{t:'Buka sasana silat gratis',am:1,s:3,k:6,j:1,r:'Beberapa jadi atlet. Lebih banyak lagi yang tidak jadi preman.'},{t:'Pasang pagar',h:-3,r:'Depan rumah jadi sepi.'}]},
+{id:'ketua',n:'Ketua relawan',a:[20,45],need:['relawan'],q:'Komunitas relawanmu butuh ketua. Kerjamu akan tersita.',o:[{t:'Jadi ketua',h:-5,i:4,k:8,j:1,r:'Kalian membangun 40 rumah setelah gempa.'},{t:'Tetap jadi anggota',k:2,r:'Kamu datang saat sempat.'}]},
+{id:'ganti',n:'Mengganti guru ngaji',a:[15,25],need:['rajin'],q:'Guru ngajimu sudah tua dan butuh pengganti untuk anak-anak kecil.',o:[{t:'Gantikan beliau',am:1,i:6,k:5,j:1,r:'Anak-anak itu kelak mengajar anaknya sendiri.'},{t:'Sibuk, tidak bisa',r:'Surau itu sepi.'}]},
+{id:'kas',n:'Memegang kas',a:[18,45],need:['jujur'],q:'Karena dikenal jujur, kamu dipercaya memegang kas koperasi. Ada selisih kecil yang tak akan ketahuan.',o:[{t:'Laporkan selisihnya',k:5,r:'Koperasi selamat dari kebocoran.'},{t:'Ambil, toh kecil',h:5,k:-7,del:'jujur',r:'Kecil, dan tidak sekali.'}]},
+{id:'rawat',n:'Merawat orang tua',a:[25,60],need:['berbakti'],not:['yatim'],q:'Orang tuamu sakit keras dan butuh dirawat bertahun-tahun.',o:[{t:'Rawat sendiri di rumah',sil:1,h:-10,s:-5,k:8,r:'Di akhir, beliau mendoakanmu dengan menyebut namamu.'},{t:'Titipkan ke panti',h:-5,k:-1,r:'Kamu berkunjung tiap Lebaran.'}]},
+{id:'emosi',n:'Diserempet',a:[20,60],need:['keras'],q:'Motor seseorang menyerempetmu, lalu dia malah memaki.',o:[{t:'Tarik napas, pergi',k:3,del:'keras',r:'Amarah itu tidak kau bawa pulang.'},{t:'Kejar dan pukul',k:-6,s:-5,h:-10,r:'Kalian berdua berakhir di kantor polisi.'}]},
+{id:'paru',n:'Paru-paru rusak',a:[30,70],need:['perokok'],q:'Dokter: “Paru-parumu mulai rusak.”',o:[{t:'Berhenti merokok',s:10,h:3,del:'perokok',r:'Minggu pertama berat. Tahun kedua kamu naik tangga tanpa sesak.'},{t:'Lanjut, toh umur di tangan Tuhan',s:-15,r:'Benar soal umur. Bukan soal sesaknya.'}]},
+{id:'rantau',n:'Kerja di kota jauh',a:[22,40],not:['yatim'],q:'Tawaran kerja gaji tiga kali lipat di kota lain. Orang tuamu mulai sakit-sakitan.',o:[{t:'Tetap dekat orang tua',sil:1,h:-5,k:5,set:'berbakti',r:'Kamu ada di sana di hari-hari terakhir mereka.'},{t:'Ambil tawarannya',h:20,i:5,r:'Kamu pulang setahun sekali.'}]},
+{id:'kursus',n:'Kursus malam',a:[22,50],q:'Ada kursus keterampilan malam hari. Lumayan mahal.',o:[{t:'Ikut kursus',h:-6,i:10,r:'Ijazahnya kecil, gunanya besar.'},{t:'Simpan uangnya',h:4,r:'Tabunganmu bertambah sedikit.'}]},
+{id:'zakat',n:'Zakat',a:[20,90],c:s=>s.h>=45,q:'Akhir tahun. Hartamu sudah mencapai nisab.',o:[{t:'Tunaikan zakat',h:-10,k:5,r:'Tiga keluarga bisa membayar sekolah anaknya.'},{t:'Tunda dulu, sedang butuh',k:-4,r:'Tahun depan juga sedang butuh.'}]},
+{id:'pinjam',n:'Sahabat pinjam uang',a:[22,70],q:'Sahabat lama ingin pinjam uang. Kemungkinan tidak kembali.',o:[{t:'Pinjamkan dan ikhlaskan',sil:1,h:-10,k:4,r:'Uangnya tidak kembali. Sahabatnya iya.'},{t:'Tolak halus',r:'Kalian jarang bertemu lagi.'}]},
+{id:'lembur',n:'Lembur',a:[22,55],q:'Proyek besar. Kamu bisa lembur berbulan-bulan untuk bonus besar.',o:[{t:'Pulang tepat waktu',sil:1,s:3,r:'Kamu hadir di makan malam keluarga.'},{t:'Gas lembur',h:18,s:-8,r:'Bonus cair. Kamu lupa ulang tahun orang rumah.'}]},
+{id:'bakti',n:'Kerja bakti',a:[20,75],q:'Minggu pagi: kerja bakti dan pengajian RT.',o:[{t:'Datang rutin',sil:1,k:3,s:1,r:'Kamu kenal semua tetangga.'},{t:'Tidur lagi',s:2,r:'Minggu yang tenang.'}]},
+{id:'konten',n:'Konten viral',a:[18,45],q:'Videomu bisa viral kalau mempermalukan orang. Konten edukasi jarang ditonton.',o:[{t:'Bikin konten yang mengajarkan sesuatu',am:1,i:4,k:3,j:1,r:'Penontonnya sedikit, tapi ada yang menulis: “Saya jadi bisa.”'},{t:'Bikin yang viral',h:10,k:-6,r:'Sejuta penonton. Orang di video itu pindah kota.'}]},
+{id:'saksi',n:'Bersaksi',a:[25,60],q:'Kamu melihat atasanmu menggelapkan dana bantuan bencana.',o:[{t:'Bersaksi',h:-15,k:9,r:'Kamu kehilangan pekerjaan. Bantuan sampai ke korban.'},{t:'Diam, cari aman',h:5,k:-4,r:'Kamu naik jabatan tahun depan.'}]},
+{id:'caleg',n:'Politik uang',a:[35,60],q:'Kamu ditawari maju jadi caleg, asal mau ikut “serangan fajar”.',o:[{t:'Maju tanpa politik uang',h:-10,k:4,r:'Kamu kalah tipis. Kampungmu mengenalmu.'},{t:'Ikut aturan main',h:-20,k:-8,set:'korup',r:'Kamu menang, dan harus balik modal.'}]},
+{id:'korupsi',n:'Celah anggaran',a:[36,70],need:['korup'],q:'Ada celah anggaran yang bisa “diamankan”.',o:[{t:'Kembalikan dan mundur',h:-20,k:10,del:'korup',r:'Namamu tercoreng sebentar, lalu dipulihkan.'},{t:'Amankan',h:25,k:-12,r:'Jalan desa itu tak pernah jadi.'}]},
+{id:'anak',n:'Anak bercerita',a:[28,55],need:['menikah'],q:'Anakmu ingin bercerita tentang harinya. Kamu sedang sibuk.',o:[{t:'Tutup laptop, dengarkan',sil:1,k:3,set:'dekat',r:'Ceritanya tentang semut. Kamu mengingatnya seumur hidup.'},{t:'“Nanti ya”',h:3,r:'Nanti itu tidak pernah datang.'}]},
+{id:'didik',n:'Mendidik anak',a:[35,65],need:['dekat'],q:'Anakmu remaja dan mulai bertanya tentang hidup.',o:[{t:'Ajari jujur dan peduli lewat contoh',sil:1,am:1,k:4,j:2,r:'Dia mendoakanmu tiap selesai salat.'},{t:'Ajari bahwa yang penting kaya',h:3,k:-2,r:'Dia sukses, dan jarang pulang.'}]},
+{id:'yatim',n:'Anak yatim',a:[30,75],c:s=>s.h>=30,q:'Tetanggamu wafat, meninggalkan dua anak kecil.',o:[{t:'Tanggung sekolah mereka',h:-15,k:8,j:1,r:'Mereka memanggilmu orang tua kedua.'},{t:'Kirim makanan sekali',k:1,r:'Kamu merasa sudah cukup.'}]},
+{id:'badan',n:'Jaga badan',a:[30,70],q:'Badan mulai terasa berat.',o:[{t:'Rutin olahraga dan atur makan',s:10,r:'Kelak kamu masih kuat menggendong cucu.'},{t:'Nanti saja',s:-6,r:'Celana makin sempit.'}]},
+{id:'ajar',n:'Mengajar saat pensiun',a:[55,95],c:s=>s.i>=30,q:'Kamu pensiun. Ilmumu bisa diajarkan ke anak-anak muda.',o:[{t:'Mengajar gratis tiap pekan',am:1,i:3,k:5,j:2,r:'Murid-muridmu mengajar murid lain.'},{t:'Menikmati pensiun',s:3,r:'Teras, kopi, burung perkutut.'}]},
+{id:'wasiat',n:'Wasiat',a:[55,95],q:'Kamu menulis wasiat.',o:[{t:'Sepertiga untuk wakaf',h:-20,k:5,j:2,r:'Sebuah sumur akan dibangun atas namamu.'},{t:'Semuanya untuk keluarga',k:1,r:'Anak-anakmu berebut sedikit.'}]},
+{id:'maaf',n:'Meminta maaf',a:[45,95],q:'Kamu teringat seseorang yang dulu pernah kau sakiti.',o:[{t:'Datangi dan minta maaf',sil:1,k:5,r:'Dia memelukmu. Kalian sama-sama menangis.'},{t:'Biarlah berlalu',k:-1,r:'Dia wafat tahun berikutnya.'}]},
+{id:'cucu',n:'Cucu datang',a:[55,95],need:['menikah'],q:'Cucu-cucu datang berkunjung.',o:[{t:'Ceritakan hidupmu dan ajari mengaji',sil:1,am:1,k:3,j:1,r:'Salah satunya menuliskannya kelak.'},{t:'Tidur siang',s:2,r:'Mereka main ponsel di ruang tamu.'}]},
+{id:'tetangga',n:'Tetangga berisik',a:[20,80],q:'Tetangga baru sering berisik sampai tengah malam.',o:[{t:'Datangi baik-baik sambil membawa makanan',sil:1,k:3,r:'Ternyata bayinya kolik. Kalian jadi akrab.'},{t:'Sindir di grup WhatsApp RT',k:-2,r:'Grup ramai. Rumah sebelah makin dingin.'}]},
+{id:'ojol',n:'Salah antar',a:[18,70],q:'Pengemudi ojek salah mengantar pesananmu, lalu minta maaf berkali-kali.',o:[{t:'Beri bintang lima dan tip',h:-1,k:2,r:'Dia bilang itu orderan terakhirnya hari itu.'},{t:'Beri bintang satu',k:-2,r:'Akunnya diperingatkan.'}]},
+{id:'investasi',n:'Investasi ajaib',a:[25,65],q:'Teman menawarkan investasi untung 10% per bulan.',o:[{t:'Tolak. Terlalu bagus untuk jadi nyata',i:3,r:'Setahun kemudian pengelolanya ditangkap.'},{t:'Ikut, dan ajak keluarga',h:-15,k:-3,r:'Uangmu lenyap, juga uang pamanmu.'}]},
+{id:'kuliahanak',n:'Anak ingin kuliah',a:[38,65],need:['menikah'],q:'Anakmu diterima kuliah di kota lain. Biayanya berat.',o:[{t:'Biayai, jual motor kalau perlu',h:-15,k:3,r:'Dia lulus dan pulang membangun kampung.'},{t:'Suruh dia kerja dulu',h:5,r:'Dia kerja. Mimpinya ditunda, mungkin selamanya.'}]},
+{id:'subuh',n:'Pengemis di masjid',a:[20,95],q:'Ada pengemis tua di depan masjid setiap subuh.',o:[{t:'Sisihkan sedikit setiap hari',h:-4,k:3,r:'Kalian jadi saling menyapa nama.'},{t:'Bukan urusanku',k:-1,r:'Suatu hari dia tidak ada lagi.'}]},
+{id:'donor',n:'Donor darah',a:[18,60],c:s=>s.s>=40,q:'Rumah sakit butuh donor darah golongan langka seperti punyamu.',o:[{t:'Donor sekarang',s:-3,k:5,r:'Seorang ibu selamat setelah melahirkan.'},{t:'Takut jarum',r:'Mereka mencari di kota lain.'}]},
+{id:'malam',n:'Sulit tidur',a:[40,95],q:'Malam-malam kamu sulit tidur.',o:[{t:'Bangun, baca, dan merenung',i:3,k:2,r:'Malam jadi waktu terbaikmu.'},{t:'Gulir media sosial sampai subuh',s:-2,r:'Mata perih, hati gelisah.'}]},
+{id:'bimbing',n:'Membimbing junior',a:[35,70],c:s=>s.i>=35,q:'Anak muda di tempat kerjamu minta dibimbing.',o:[{t:'Bimbing dengan sabar',am:1,i:2,k:4,j:1,r:'Dia kini membimbing orang lain.'},{t:'Biar belajar sendiri seperti aku dulu',r:'Dia pindah kerja tahun depan.'}]},
+{id:'pensiun',n:'Pensiun dini',a:[50,62],q:'Kamu ditawari pensiun dini dengan pesangon.',o:[{t:'Ambil, lebih banyak waktu untuk keluarga',h:12,s:3,r:'Pagi-pagimu kini milikmu.'},{t:'Bertahan sampai akhir',h:6,i:3,r:'Kamu pensiun dengan pesta kecil.'}]},
+{id:'jenguk',n:'Teman di rumah sakit',a:[40,95],q:'Teman lama terbaring sakit di rumah sakit.',o:[{t:'Jenguk dan temani semalam',sil:1,k:3,r:'Dia menggenggam tanganmu lama sekali.'},{t:'Kirim pesan semoga cepat sembuh',r:'Dibaca, tidak dibalas.'}]},
+{id:'doa1',n:'Malam sebelum ujian',a:[8,25],q:'Malam sebelum ujian besar. Kamu sudah belajar semampumu.',o:[{t:'Salat malam dan berdoa sungguh-sungguh',doa:1,k:1,r:'Hatimu tenang. Hasilnya kamu serahkan.'},{t:'Begadang menghafal sampai pagi',i:3,s:-2,r:'Kepalamu penuh, matamu perih.'}]},
+{id:'doa2',n:'Hasil di ujung keputusan',a:[22,55],q:'Pekerjaan atau usahamu menunggu keputusan orang lain. Hasilnya bukan di tanganmu.',o:[{t:'Berdoa sungguh-sungguh sambil tetap berusaha',doa:1,k:1,r:'Kamu tidur nyenyak untuk pertama kalinya minggu itu.'},{t:'Melobi ke sana ke mari',h:4,r:'Telepon berdering sampai larut.'}]},
+{id:'doa3',n:'Menunggu hasil pemeriksaan',a:[40,95],q:'Orang yang kau sayangi menunggu hasil pemeriksaan di rumah sakit.',o:[{t:'Menemani sambil berdoa',doa:1,sil:1,k:2,r:'Kalian menunggu bersama dalam diam.'},{t:'Mencari-cari informasi di internet',i:2,r:'Semakin banyak kamu baca, semakin cemas.'}]},
+{id:'masjid',n:'Pengurus masjid',a:[50,95],q:'Masjid kampung butuh pengurus yang mau repot.',o:[{t:'Jadi pengurus',k:4,r:'Subuh berjamaah jadi tiga saf.'},{t:'Cukup jadi jamaah',s:1,r:'Kamu datang saat sempat.'}]}
+];
+const FILLER_J={id:'tenang',n:'Hari-hari di penjara',q:'Hari-hari di penjara berjalan lambat.',o:[{t:'Rajin salat dan menjaga sesama napi',k:2,r:'Sel itu jadi sedikit lebih tenang.'},{t:'Membaca semua buku yang ada',i:5,r:'Penjara jadi sekolahmu.'}]};
+const FILLERS=[
+{id:'tenang',n:'Tahun yang tenang',q:'Tahun-tahun berlalu tanpa peristiwa besar.',o:[{t:'Isi dengan ibadah, keluarga, dan tetangga',k:2,r:'Hari-hari biasa yang tidak sia-sia.'},{t:'Belajar keterampilan baru',i:5,r:'Kamu bisa sesuatu yang tahun lalu belum bisa.'}]},
+{id:'tenang',n:'Akhir pekan',q:'Akhir pekan yang kosong.',o:[{t:'Jalan pagi lalu menjenguk tetangga yang sakit',k:2,s:2,r:'Tetanggamu tersenyum untuk pertama kalinya minggu itu.'},{t:'Istirahat total di rumah',s:3,r:'Badanmu segar lagi.'}]},
+{id:'tenang',n:'Rezeki lebih',q:'Bulan ini ada sedikit uang lebih.',o:[{t:'Sedekahkan sebagian',h:-3,k:2,r:'Tidak ada yang tahu, kecuali yang menerima.'},{t:'Tabung semuanya',h:4,r:'Tabunganmu bertambah.'}]}
+];
+// takdir: hl = kesehatan, peluang dan beratnya ikut bar fisik
+const FATE=[
+{hl:1,a:[6,100],g:['Demam berdarah mewabah di kampungmu. Tubuhmu kuat, kamu lolos.',{s:5}],b:['Kamu jatuh sakit keras berbulan-bulan.',{s:-20,h:-8}]},
+{hl:1,a:[30,100],g:['Penyakit yang lama kau derita sembuh total.',{s:15}],b:['Tekanan darahmu tinggi. Kamu harus minum obat seumur hidup.',{s:-10,h:-5}]},
+{hl:1,a:[55,100],g:['Di usia senja kamu masih kuat berjalan jauh.',{s:5}],b:['Stroke ringan. Separuh tubuhmu melemah.',{s:-20}]},
+{a:[10,90],g:['Hampir tertabrak truk. Kamu selamat tanpa luka.',{}],b:['Kecelakaan motor. Kakimu tak pernah pulih sempurna.',{s:-15}]},
+{a:[18,100],g:['Tiba-tiba kamu dapat proyek besar yang tidak kau cari.',{h:20}],b:['Kamu tertipu investasi bodong. Tabungan habis.',{h:-25}]},
+{a:[22,60],not:['usaha'],g:['Kamu naik jabatan tanpa diduga.',{h:12,i:4}],b:['PHK massal. Namamu ada di daftar.',{h:-15}]},
+{a:[25,85],need:['usaha'],g:['Pelanggan besar datang. Usahamu melonjak.',{h:25}],b:['Krisis ekonomi. Usahamu nyaris bangkrut.',{h:-30}]},
+{a:[25,80],g:['Kerabat jauh mewariskan sebidang tanah.',{h:15}],b:['Sengketa warisan keluarga. Hartamu habis untuk pengacara.',{h:-12}]},
+{a:[18,100],g:['Harga kebutuhan turun. Hidup terasa lapang.',{h:8}],b:['Inflasi melonjak. Tabunganmu menyusut.',{h:-10}]},
+{a:[18,80],g:['Sahabat lama datang membawa peluang kerja.',{h:10}],b:['Sahabat yang kau percaya mengkhianatimu.',{h:-15}]},
+{a:[18,80],not:['usaha'],g:['Seorang mentor melihat potensimu dan membuka jalan.',{h:10,i:10}],b:['Atasanmu menjatuhkanmu demi orang dekatnya.',{h:-10}]},
+{a:[18,70],g:['Kamu terpilih ikut pelatihan gratis di luar negeri.',{i:12}],b:['Ijazahmu tidak diakui. Kamu harus mulai dari bawah.',{i:-5,h:-5}]},
+{a:[6,25],g:['Kamu mendapat guru yang luar biasa, dan beasiswa.',{i:12}],b:['Keluargamu kesulitan. Kamu berhenti sekolah setahun.',{i:-8,h:-5}]},
+{a:[6,100],g:['Gempa melanda kotamu. Rumahmu selamat.',{}],b:['Banjir bandang merusak rumahmu.',{h:-15}]},
+{a:[18,100],g:['Rumah tetangga terbakar. Apinya berhenti di pagarmu.',{}],b:['Rumahmu terbakar habis.',{h:-25}]},
+{a:[15,100],g:['Dompetmu jatuh, dikembalikan orang asing dalam keadaan utuh.',{}],b:['Rumahmu dibobol maling.',{h:-10}]},
+{a:[28,70],need:['menikah'],g:['Anakmu lulus dengan beasiswa penuh.',{h:5}],b:['Anakmu sakit keras berbulan-bulan.',{h:-15,s:-5}]},
+{a:[45,95],need:['menikah'],not:['ditinggal'],g:['Kamu dan pasanganmu menua bersama dalam keadaan sehat.',{s:3}],b:['Pasanganmu wafat lebih dulu.',{s:-5,set:'ditinggal'}]}
+];
+const FL={peduli:'peduli',jujur:'dikenal jujur',curang:'pernah curang',rajin:'rajin mengaji',berbakti:'berbakti',atlet:'atlet',pelatih:'pesilat',perokok:'perokok',keras:'suka berkelahi',relawan:'relawan',kuliah:'kuliah',kerja:'kerja sejak muda',geng:'anggota geng',bandar:'bandar',penjara:'dipenjara',dokter:'dokter',guru:'guru',usaha:'punya usaha',korup:'korup',yatim:'orang tua wafat',menikah:'menikah',dekat:'dekat dengan anak'};
+const stage=a=>a<13?'Kanak-kanak':a<20?'Remaja':a<40?'Dewasa muda':a<60?'Dewasa':'Senja';
+const luck=st=>.5+.4*Math.tanh(st.k/30);
+const hati=st=>{const k=st.k;return k>=35?'lapang':k>=12?'tenang':k>-12?'biasa saja':k>-35?'gelisah':'keras'};
+const berkah=st=>st.br<1?'belum terasa':st.br<3?'mulai terasa':st.br<6?'terasa lapang':'melimpah';
+const ease=f=>Object.fromEntries(Object.entries(f).map(([k,v])=>[k,typeof v==='number'?Math.trunc(v/2):v]));
+const STGS=[['Kanak-kanak',0],['Remaja',13],['Dewasa muda',20],['Dewasa',40],['Senja',60]];
+const has=(st,f)=>st.flags.includes(f);
+
+const wpick=(a,p)=>{const r=R();let c=0;for(let i=0;i<a.length;i++){c+=p[i];if(r<c)return a[i]}return a[a.length-1]};
+const AKAL=[{n:'lambat menangkap',m:.75},{n:'biasa',m:1},{n:'cerdas',m:1.3}];
+const BADAN=[{n:'lemah',m:.75,d:1.4},{n:'sedang',m:1,d:1},{n:'kuat',m:1.3,d:.7}];
+function newLife(){
+  const fam=wpick([{n:'miskin',h:15,r:1},{n:'sederhana',h:40,r:2},{n:'berada',h:70,r:3}],[.35,.45,.2]);
+  const ak=wpick(AKAL,[.25,.5,.25]),bd=wpick(BADAN,[.25,.5,.25]);
+  const q=R(),ajal=q<.04?6+Math.floor(R()*9):q<.12?15+Math.floor(R()*21):q<.32?36+Math.floor(R()*20):q<.82?56+Math.floor(R()*25):81+Math.floor(R()*15);
+  const jodoh=R()<.85?19+Math.floor(R()*17):null,ortu=24+Math.floor(R()*36);
+  return {v:4,age:5,L:{hHalal:0,hHaram:0,hOthers:0,hSelf:0,hBad:0,sCare:0,sOthers:0,sBad:0,gi:0,ai:0,an:0},stg:{},br:0,doa:false,usedF:[],s:CL(70*bd.m),h:fam.h,i:10,k:0,pos:0,neg:0,kid:0,j:0,jw:[],flags:[],used:[],log:[],fam:fam.n,rate:fam.r,akal:ak.n,am:ak.m,badan:bd.n,bm:bd.m,bd:bd.d,ajal,jodoh,ortu,bebas:0,married:null,dead:null,lastR:'',lastFx:{},fated:false,
+    cur:{kind:'lahir',q:`Kamu lahir di keluarga ${fam.n}, dibekali akal yang ${ak.n} dan badan yang ${bd.n}. Ajal, jodoh dan rejekimu sudah ditulis sebelum tangis pertamamu. Yang belum ditulis: bagaimana kamu mengisinya.`,o:[{t:'Mulai hidup'}]}};
+}
+// bekal akal & badan menggandakan pertambahan ilmu & fisik
+function apply(st,o){
+  const d={};
+  const add=(key,v)=>{if(!v)return;const old=st[key];st[key]=CL(old+v);if(st[key]!==old)d[key]=st[key]-old};
+  add('s',o.s>0?o.s*st.bm:o.s);add('h',o.h);add('i',o.i>0?o.i*st.am:o.i);
+  if(o.k){if(o.k<0&&st.age<15)st.kid+=o.k;else{st.k+=o.k;if(o.k>0)st.pos+=o.k;else st.neg+=o.k}}
+  if(o.j){st.j+=o.j;st.jw.push(o.t)}
+  [].concat(o.set||[]).forEach(f=>{if(!has(st,f))st.flags.push(f)});
+  [].concat(o.del||[]).forEach(f=>{st.flags=st.flags.filter(x=>x!==f)});
+  return d;
+}
+const copyO=o=>o.map(x=>({...x}));
+function nextCard(st){
+  if(st.age>=st.ajal){die(st);return}
+  if(st.bebas&&st.age>=st.bebas)st.flags=st.flags.filter(x=>x!=='penjara');
+  // takdir datang paling banyak sekali per tahap, sebagai kabar yang diterima
+  const jail=st.age<st.bebas;
+  if(!st.fated&&!has(st,'yatim')&&st.age>=st.ortu){
+    st.fated=true;
+    st.cur={kind:'takdir',good:false,q:st.age<15?'Orang tuamu wafat. Kamu dibesarkan oleh kerabat.':'Orang tuamu wafat. Tidak ada lagi yang bisa kau rawat atau kau pamiti.',fx:apply(st,{set:'yatim'}),o:[{t:'Terima'}]};return;
+  }
+  if(jail&&st.jodoh!==null&&st.jodoh<st.bebas)st.jodoh=st.bebas;
+  if(!st.fated&&!jail&&st.jodoh!==null&&!st.married&&st.age>=st.jodoh){
+    st.fated=true;st.married=st.age;
+    const fx=apply(st,{set:'menikah'});
+    st.cur={kind:'jodoh',q:`Takdir mempertemukanmu dengan jodohmu. Kalian menikah di usia ${st.age}.`,fx,o:[{t:'Terima'}]};return;
+  }
+  if(!st.fated&&st.age>=6&&R()<.3){
+    // fisik rendah: takdir kesehatan lebih sering datang, dan lebih sering berupa ujian. Tiap peristiwa paling banyak sekali per hidup.
+    const weak=Math.max(0,60-st.s)/20;
+    const pool=FATE.map((e,ix)=>({e,ix})).filter(({e,ix})=>!st.usedF.includes(ix)&&st.age>=e.a[0]&&st.age<=e.a[1]&&(!jail||e.hl)&&(e.need||[]).every(f=>has(st,f))&&!(e.not||[]).some(f=>has(st,f)));
+    if(pool.length){
+      st.fated=true;
+      const ws=pool.map(x=>x.e.hl?1+weak:1);let r=R()*ws.reduce((x,y)=>x+y,0),pk=pool[0];for(let k=0;k<pool.length;k++){r-=ws[k];if(r<0){pk=pool[k];break}}
+      const ev=pk.e,had=st.doa;st.usedF.push(pk.ix);
+      let pg=ev.hl?Math.min(.95,Math.max(.1,luck(st)+(st.s-60)/150)):luck(st);
+      if(had)pg=Math.min(.95,pg+.25);
+      const good=R()<pg;let [q,f]=good?ev.g:ev.b,eased=false;
+      if(had){if(!good){f=ease(f);eased=true}st.doa=false}
+      st.cur={kind:'takdir',good,q,fx:apply(st,f),doa:had,eased,o:[{t:'Terima'}]};return;
+    }
+  }
+  st.fated=false;
+  const el=CARDS.filter(c=>st.age>=c.a[0]&&st.age<=c.a[1]&&!st.used.includes(c.id)&&(c.need||[]).every(f=>has(st,f))&&!(c.not||[]).some(f=>has(st,f))&&(!c.c||c.c(st)));
+  if(jail)el.splice(0,el.length,...el.filter(c=>(c.need||[]).includes('penjara')||c.id==='maaf'));
+  const br=el.filter(c=>c.need);
+  const c=br.length&&R()<.7?pick(br):el.length?pick(el):jail?FILLER_J:pick(FILLERS);
+  st.cur={kind:'nasib',id:c.id,n:c.n,q:c.q,o:shuf(copyO(c.o))};
+}
+function choose(st,i){
+  const c=st.cur;if(!c||st.dead)return;const o=c.o[i];if(!o)return;
+  if(c.kind==='lahir'){st.cur=null;nextCard(st);return}
+  const L=st.L;
+  if(c.kind!=='nasib'){
+    // takdir: tidak ada pilihan, umur tidak bergerak; lanjut ke pilihan di tahap yang sama
+    if(c.fx.h>0)L.hHalal+=c.fx.h;
+    if(c.fx.i>0)L.gi+=c.fx.i;
+    st.log.push({a:st.age,kind:c.kind,ev:c.q,fx:c.fx,t:'',alt:'',k:0});
+    st.lastR='';st.lastFx={};nextCard(st);return;
+  }
+  const kid=st.age<15,fx=apply(st,o);
+  // buku besar hisab: dari mana harta didapat, ke mana dibelanjakan, untuk apa tubuh dan ilmu dipakai
+  if(fx.h>0){if(o.k<0&&!kid)L.hHaram+=fx.h;else L.hHalal+=fx.h}
+  if(fx.h<0){if(o.k>0)L.hOthers-=fx.h;else if(o.k<0&&!kid)L.hBad-=fx.h;else L.hSelf-=fx.h}
+  if(fx.s>0)L.sCare+=fx.s;
+  if(fx.s<0){if(o.k>0)L.sOthers-=fx.s;else L.sBad-=fx.s}
+  if(fx.i>0)L.gi+=fx.i;
+  if(o.am){L.ai+=Math.max(2,Math.round(st.i*.2));L.an++}
+  if(o.sil){st.br++;fx.br=1}
+  if(o.doa)st.doa=true;
+  const ke=(o.k>0||!kid?(o.k||0):0)+(o.j||0)*12,sg=stage(st.age);
+  st.stg[sg]=(st.stg[sg]||0)+ke;
+  if([].concat(o.set||[]).includes('penjara'))st.bebas=st.age+7;
+  if(c.id!=='tenang')st.used.push(c.id);
+  st.log.push({a:st.age,kind:c.kind,ev:c.n,fx,t:o.t,alt:c.o.length>1?c.o[1-i].t:'',k:ke});
+  st.lastR=o.r||'';st.lastFx=fx;
+  // berkah silaturahmi: ajal tetap, tapi langkah usia lebih kecil, jadi lebih banyak pilihan di umur yang sama
+  st.age+=(st.age<13?3:st.age<20?2:2+(R()<Math.max(0,.5-.06*st.br)?1:0));
+  if(st.age>40)st.s=CL(st.s-(st.age>65?3:1.2)*st.bd);
+  if(has(st,'perokok'))st.s=CL(st.s-2);
+  const hb=st.h;
+  if(st.age>=18)st.h=CL(st.h+st.rate*1.2-1.2+(has(st,'usaha')?2:0));
+  L.hHalal+=Math.max(0,st.h-hb);
+  if(st.age>75)st.i=CL(st.i-1);
+  nextCard(st);
+}
+function die(st){
+  const a=st.ajal,f=st.flags;st.age=a;
+  const cause=a<15?'Wafat di usia kanak-kanak. Pena belum mencatat kesalahanmu.':f.includes('pahlawan')&&a<65?'Wafat setelah bertahun-tahun berdiri di garis depan.':f.includes('bandar')?'Wafat dalam pelarian.':st.s<30?'Wafat setelah sakit panjang.':a>=80?'Wafat dengan tenang di usia senja.':'Wafat mendadak. Tidak ada yang tahu hari itu adalah harinya.';
+  st.dead={a,cause,final:Math.round(st.k+st.j*12)};st.cur=null;
+}
+function verdict(f,a){
+  if(a<15)return 'Belum baligh. Catatanmu ringan dan bersih.';
+  return f>=120?'Cahaya bagi banyak orang':f>=60?'Hidup yang bermanfaat':f>=20?'Cukup baik, tapi banyak kesempatan yang lewat':f>=-20?'Hidup untuk diri sendiri':'Meninggalkan luka yang lebih panjang dari umurmu';
+}
+function sim(who){
+  const st=newLife();choose(st,0);
+  while(!st.dead){
+    const o=st.cur.o;let i=0;
+    if(o.length>1){const d=(o[0].k||0)+(o[0].j||0)*12-((o[1].k||0)+(o[1].j||0)*12);
+      if(who==='acak'||d===0)i=R()<.5?0:1;else{const b=d>0?0:1;i=R()<(who==='dermawan'?.88:.12)?b:1-b}}
+    choose(st,i);
+  }
+  return {a:st.dead.a,k:st.dead.final,who};
+}
+
+let st,mine=[],bots=[];
+const KEY='hsm-lives-v1';
+try{mine=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>typeof x.a==='number'&&typeof x.k==='number')}catch(e){mine=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine.slice(-200)))}catch(e){}};
+const simAll=()=>{bots=[];['dermawan','acak','egois'].forEach(w=>{for(let i=0;i<70;i++)bots.push(sim(w))})};
+
+const SKY=[[0,'#f4a48a','#ffe3c8'],[22,'#4d9fd9','#cde7f5'],[50,'#3f8bc6','#ece2c2'],[72,'#d27650','#f7c38a'],[88,'#6d4470','#e2876a'],[100,'#151b36','#36395e']];
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+function skyCols(age){
+  for(let i=1;i<SKY.length;i++)if(age<=SKY[i][0]){const p=SKY[i-1],n=SKY[i],t=(age-p[0])/(n[0]-p[0]);return [mix(p[1],n[1],t),mix(p[2],n[2],t)]}
+  return [SKY[5][1],SKY[5][2]];
+}
+function sky(){
+  const svg=$('sky'),W=svg.clientWidth||800,H=svg.clientHeight||260,dead=!!st.dead,age=Math.min(st.age,100);
+  const [c1,c2]=dead?['#0f1430','#2b2f55']:skyCols(age),night=dead?1:age>85?(age-85)/15*.7:0;
+  const x0=Math.max(36,W*.05),x1=W-x0,X=a=>x0+(x1-x0)*Math.min(a,100)/100,gY=H*.64,g=x=>gY+7*Math.sin(x/80)+14;
+  const hill=(base,amp,per,ph,fill)=>{let d=`M0 ${H}`;for(let x=0;x<=W+16;x+=16)d+=` L${x} ${(base+amp*Math.sin(x/per+ph)).toFixed(1)}`;return `<path d="${d} L${W} ${H} Z" fill="${fill}"/>`};
+  const sx=X(age),sy=dead?H+60:gY-Math.sin(Math.PI*age/100)*(gY-40)+6;
+  let s=`<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sg)"/>`;
+  if(night>0)for(let i=0;i<46;i++)s+=`<circle cx="${(i*137.5+20)%W}" cy="${(i*53+8)%(gY*.8)}" r="${i%5?1:1.6}" fill="#fff" opacity="${(night*(.5+(i%3)*.2)).toFixed(2)}"/>`;
+  if(dead){const mx=W*.78;s+=`<circle cx="${mx}" cy="54" r="20" fill="#f6f1e2"/><circle cx="${mx+9}" cy="48" r="18" fill="${c1}"/>`}
+  s+=`<circle cx="${sx}" cy="${sy}" r="46" fill="#ffd36b" opacity=".25"/><circle cx="${sx}" cy="${sy}" r="26" fill="#ffd36b"/><circle cx="${sx-7}" cy="${sy-7}" r="9" fill="#fff3c4" opacity=".7"/>`;
+  s+=hill(gY-52,18,140,1,'#9fc0b6')+hill(gY-22,12,95,2.3,'#64927f')+hill(gY,7,80,0,'#2f5f52');
+  s+=`<rect width="${W}" height="${H}" fill="#0a0f24" opacity="${(night*.45).toFixed(2)}"/>`;
+  let road='',done='';for(let x=x0;x<=x1;x+=6){const p=`${x.toFixed(1)} ${g(x).toFixed(1)}`;road+=(road?' L':'M')+p;if(x<=sx)done+=(done?' L':'M')+p}
+  s+=`<path d="${road}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 6"/>`;
+  if(done)s+=`<path d="${done} L${sx} ${g(sx)}" fill="none" stroke="#ff8a55" stroke-width="3.5" stroke-linecap="round"/>`;
+  let lastX=-99;[[5,'Kanak-kanak'],[13,'Remaja'],[20,'Dewasa muda'],[40,'Dewasa'],[60,'Senja'],[100,'100']].forEach(([a,l])=>{const x=X(a);s+=`<circle cx="${x}" cy="${g(x)}" r="3.5" fill="#fff"/>`;if(x-lastX>84&&a<100){s+=`<text x="${x}" y="${g(x)+26}" fill="#fff" fill-opacity=".88" font-size="12.5" font-weight="600" text-anchor="${a===5?'start':'middle'}">${l}</text>`;lastX=x}});
+  const wy=g(sx);
+  if(dead)s+=`<g transform="translate(${sx} ${wy})"><path d="M-8 0 V-18 Q0 -30 8 -18 V0 Z" fill="#efe9de" stroke="#1c1b22" stroke-width="1.5"/><path d="M-14 0 H14" stroke="#1c1b22" stroke-width="2"/><circle cx="12" cy="-4" r="2.5" fill="#ff8a55"/></g>`;
+  else{const sc=st.age<13?.72:st.age<20?.88:1,old=st.age>=60;
+    s+=`<g transform="translate(${sx} ${wy}) scale(${sc})" stroke="#1c1b22" stroke-width="1.6" stroke-linecap="round"><ellipse cx="0" cy="1" rx="11" ry="2.5" fill="#000" opacity=".25" stroke="none"/><path d="M-1 -12 L-5 0 M1 -12 L5 0"/><rect x="-5.5" y="-28" width="11" height="17" rx="4.5" fill="#fffaf0" transform="rotate(${old?10:0})"/><path d="M-4 -24 L-9 -15 M4 -24 L9 -16"/>${old?'<path d="M10 -16 L13 0" stroke-width="2"/>':''}<circle cx="${old?3:0}" cy="-34" r="6.5" fill="#fffaf0"/></g>`}
+  svg.innerHTML=s;
+  $('ageR').textContent=st.age;$('stR').textContent=dead?'tahun · wafat':'tahun · '+stage(st.age);
+}
+const FX={s:'Fisik',h:'Harta',i:'Ilmu',br:'Berkah umur'};
+const chipz=fx=>{const e=Object.entries(fx||{}).filter(([k,v])=>FX[k]&&v);return e.length?`<div class="chips">${e.map(([k,v])=>`<span class="chip ${v>0?'up':'dn'}">${FX[k]} ${v>0?'+':'−'}${Math.abs(v)}</span>`).join('')}</div>`:''};
+function hisab(){
+  const d=st.dead,L=st.L,n=Math.round,mxOf=a=>Math.max(1,...a.map(v=>Math.abs(v)));
+  const hr=(l,v,c,mx)=>{v=n(v);const k=c||(v<0?'neg':'');return `<div class="hr ${k}"><div class="t"><span>${l}</span><em>${v<0?'−'+(-v):v}</em></div><div class="bar"><i style="width:${Math.min(100,Math.abs(v)/mx*100)}%"></i></div></div>`};
+  const top=(f,key)=>st.log.filter(l=>l.kind==='nasib'&&f(l)).sort((a,b)=>Math.abs(b.fx[key]||0)-Math.abs(a.fx[key]||0)).slice(0,2).map(l=>'“'+esc(l.t)+'”').join(', ');
+  // 1. umur
+  const stg=STGS.filter(([,from])=>from<d.a).map(([nm])=>({nm,v:st.stg[nm]||0}));
+  let n1;
+  if(d.a<15)n1='Wafat sebelum baligh. Pertanyaan ini ringan untukmu.';
+  else{const hi=[...stg].sort((a,b)=>b.v-a.v)[0],lo=[...stg].sort((a,b)=>a.v-b.v)[0];
+    n1=hi.v<=0?'Tak satu tahap pun yang benar-benar terisi kebaikan.':`Tahap paling berisi: ${hi.nm}.`+(lo.nm!==hi.nm&&lo.v<hi.v?` Paling kosong: ${lo.nm}.`:'')}
+  const m1=mxOf(stg.map(x=>x.v));
+  // 2. ilmu
+  const ai=Math.min(L.ai,L.gi),m2=Math.max(1,L.gi);
+  const n2=L.gi<5?'Sedikit ilmu yang sempat kau pelajari.':L.an===0?'Ilmu itu berhenti di kepalamu: tak pernah kau bagikan.':`Kamu membagikannya ${L.an} kali.`;
+  // 3. harta
+  const m3a=mxOf([L.hHalal,L.hHaram]),m3b=mxOf([L.hOthers,L.hSelf,L.hBad,st.h]);
+  const bad=top(l=>l.k<0&&(l.fx.h||0)>0,'h');
+  const n3=[bad?`Harta yang kau dapat dari: ${bad}.`:'',L.hOthers===0&&st.h>=30?'Hartamu tidak pernah keluar untuk orang lain.':''].filter(Boolean).join(' ');
+  // 4. tubuh
+  const m4=mxOf([L.sCare,L.sOthers,L.sBad]);
+  const so=top(l=>(l.fx.s||0)<0&&l.k>0,'s'),sb=top(l=>(l.fx.s||0)<0&&l.k<=0,'s');
+  const n4=[so?`Tubuhmu terpakai untuk: ${so}.`:'',sb?`Tubuhmu rusak karena: ${sb}.`:''].filter(Boolean).join(' ')||'Tubuhmu tidak banyak dikorbankan, baik untuk kebaikan maupun keburukan.';
+  return `<div class="hisab">
+<div><h4>Umurmu, untuk apa dihabiskan?</h4>${stg.map(x=>hr(x.nm,x.v,'',m1)).join('')}<p class="note">${n1}</p></div>
+<div><h4>Ilmumu, untuk apa diamalkan?</h4>${hr('Ilmu yang kau kumpulkan',L.gi,'',m2)}${hr('Diamalkan untuk orang lain',ai,'jar',m2)}<p class="note">${n2}</p></div>
+<div><h4>Hartamu, dari mana dan ke mana?</h4><h5>Dari mana didapat</h5>${hr('Dari jalan yang baik',L.hHalal,'',m3a)}${hr('Dari jalan yang tercela',L.hHaram,'neg',m3a)}<h5>Ke mana dibelanjakan</h5>${hr('Untuk orang lain',L.hOthers,'jar',m3b)}${hr('Untuk diri, keluarga, usaha',L.hSelf,'',m3b)}${hr('Untuk yang tercela',L.hBad,'neg',m3b)}${hr('Ditinggalkan, tak pernah dipakai',st.h,'hold',m3b)}${n3?`<p class="note">${n3}</p>`:''}</div>
+<div><h4>Tubuhmu, untuk apa digunakan?</h4>${hr('Dirawat',L.sCare,'',m4)}${hr('Dikorbankan untuk orang lain',L.sOthers,'jar',m4)}${hr('Dirusak tanpa guna',L.sBad,'neg',m4)}<p class="note">${n4}</p></div>
+</div>`;
+}
+function card(){
+  const el=$('card');
+  if(st.dead){
+    const d=st.dead,jv=st.j*12;
+    const best=st.log.filter(l=>l.k>0).sort((a,b)=>b.k-a.k).slice(0,3),worst=st.log.filter(l=>l.k<0).sort((a,b)=>a.k-b.k).slice(0,2);
+    const li=a=>a.length?a.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>—</li>';
+    el.innerHTML=`<p class="tag"><span class="b mati">Wafat</span> Usia ${d.a} · keluarga ${esc(st.fam)}</p><h2>${verdict(d.final,d.a)}</h2><p style="margin:0">${d.cause}</p>
+<div class="score"><strong>${d.final}</strong><span>karma akhir: nilai hati yang baru terbuka sekarang (hatimu: ${hati(st)}). Selama hidup ia terasa sebagai hoki; peluang nikmat terakhirmu ${Math.round(luck(st)*100)}%.</span></div>
+<p class="hint">Kebaikan +${st.pos} · keburukan −${-st.neg} · jariyah ${st.j} × 12 = +${jv}</p>
+<h3 class="hq">Empat pertanyaan</h3>
+${hisab()}
+<div class="cols"><div><h4>Diingat karena</h4><ul>${li(best.map(x=>x.t))}</ul></div><div><h4>Yang disesali</h4><ul>${li(worst.map(x=>x.t))}</ul></div><div><h4>Terus mengalir</h4><ul>${li(st.jw)}</ul></div></div>
+${st.kid<0?`<p class="hint">Keburukan masa kecil yang tidak dicatat: ${st.kid}. Kebiasaannya tetap ikut tumbuh.</p>`:''}
+<p class="hint">Yang kau tinggalkan: fisik ${st.s}, harta ${st.h}, ilmu ${st.i}. Semuanya titipan; yang ditanya adalah untuk apa tadi kau pakai.</p>
+<button class="opt" id="again"><span>↻</span>Hidup lagi</button>`;
+    return;
+  }
+  const c=st.cur,badge={nasib:'Ikhtiar',takdir:c.good?'Takdir: nikmat':'Takdir: ujian',jodoh:'Takdir: jodoh',lahir:'Takdir: lahir'}[c.kind];
+  const fate=c.kind==='takdir'||c.kind==='jodoh';
+  const prev=st.lastR&&c.kind!=='lahir'?`<div class="last"><p>${esc(st.lastR)}</p>${chipz(st.lastFx)}</div>`:'';
+  const dn=c.doa?`<p class="hint">${c.eased?'Doamu meringankan ujian ini: dampaknya tinggal separuh.':'Doamu menyertai kabar ini.'}</p>`:'';
+  el.innerHTML=`${prev}<div class="${fate?'fate':''}"><p class="tag"><span class="b ${c.kind}">${badge}</span>${c.kind==='lahir'?'Usia 5 saat pilihan pertama datang':`Usia ${st.age} · ${stage(st.age)}`}</p><h2>${esc(c.q)}</h2>${fate?chipz(c.fx)+dn+'<p class="hint">Takdir tidak ditawarkan. Ia datang, dan kamu hanya menerimanya.</p>':''}</div><div class="opts">${c.o.map((o,i)=>`<button class="opt${o.t==='Terima'?' ok':''}" data-i="${i}"><span>${c.o.length>1?i+1:'✓'}</span>${esc(o.t)}</button>`).join('')}</div>`;
+}
+function stats(){
+  const m=(l,v,e)=>`<div class="m"><span>${l}</span><div class="bar"><i style="width:${v}%"></i></div><em>${e??v}</em></div>`;
+  $('stats').innerHTML=m('Usia',Math.min(100,st.age),st.age+' th')+m('Fisik',st.s)+m('Harta',st.h)+m('Ilmu',st.i)+`<div class="m"><span>Hidup</span><div class="bar q"></div><em>${st.dead?'selesai':'?'}</em></div>`;
+  const jd=st.married?`menikah usia ${st.married}`:st.dead?(st.jodoh===null?'tidak tertulis di dunia':`tertulis usia ${st.jodoh}, belum sempat`):'tertulis, belum tiba';
+  $('fate').innerHTML=`<dt>Bekal akal</dt><dd>${st.akal}</dd><dt>Bekal badan</dt><dd>${st.badan}</dd><dt>Keluarga</dt><dd>${st.fam}</dd><dt>Jodoh</dt><dd>${jd}</dd><dt>Ajal</dt><dd>${st.dead?'usia '+st.ajal:'tertulis, tak diketahui'}</dd><dt>Hati</dt><dd>${st.dead?st.dead.final+' · '+hati(st):hati(st)}</dd><dt>Berkah umur</dt><dd>${st.dead?(st.br?'silaturahmi '+st.br+'×':'tak terasa'):berkah(st)}</dd>${st.doa&&!st.dead?'<dt>Doa</dt><dd>menyertaimu</dd>':''}`;
+  $('log').innerHTML=st.log.slice().reverse().map(l=>l.kind==='nasib'?`<li><b>${l.a}</b><div><p>${esc(l.t)}</p>${chipz(l.fx)}${l.alt?`<p class="alt">${esc(l.alt)}</p>`:''}</div></li>`:`<li class="tk"><b>${l.a}</b><div><p class="ev">Takdir: ${esc(l.ev)}</p>${chipz(l.fx)}</div></li>`).join('')||'<li><b>5</b><div><p>Belum ada jejak.</p></div></li>';
+}
+const corr=(xs,ys)=>{const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){a+=(xs[i]-mx)*(ys[i]-my);b+=(xs[i]-mx)**2;c+=(ys[i]-my)**2}return b&&c?a/Math.sqrt(b*c):0};
+function scatter(){
+  const svg=$('sc'),W=svg.clientWidth||700,H=340,L=44,Rm=16,T=26,B=40;
+  const me=mine.map(m=>({...m,who:'kamu'})),all=bots.concat(me),ys=all.map(p=>p.k);
+  const lo=Math.min(-20,...ys),hi=Math.max(20,...ys),X=a=>L+(W-L-Rm)*a/100,Y=k=>T+(H-T-B)*(hi-k)/(hi-lo);
+  const COL={dermawan:'var(--sup)',egois:'var(--bad)',acak:'var(--mute)',kamu:'var(--acc)'};
+  let s=`<g font-size="12" fill="var(--mute)">`;
+  [0,20,40,60,80,100].forEach(a=>s+=`<line x1="${X(a)}" x2="${X(a)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${X(a)}" y="${H-B+18}" text-anchor="middle">${a}</text>`);
+  s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".5"/>`;
+  [lo,0,hi].forEach(k=>s+=`<text x="${L-8}" y="${Y(k)+4}" text-anchor="end">${Math.round(k)}</text>`);
+  s+=`<text x="${W-Rm}" y="${H-4}" text-anchor="end">umur saat wafat →</text><text x="${L}" y="14">↑ karma akhir</text></g>`;
+  all.forEach(p=>s+=`<circle cx="${X(p.a).toFixed(1)}" cy="${Y(p.k).toFixed(1)}" r="${p.who==='kamu'?6:3.6}" fill="${COL[p.who]}" fill-opacity="${p.who==='kamu'?1:.62}"${p.who==='kamu'?' stroke="var(--bg)" stroke-width="2"':''}/>`);
+  ['dermawan','acak','egois'].forEach(w=>{const g=bots.filter(b=>b.who===w&&b.a>=60);if(!g.length)return;const ma=g.reduce((a,b)=>a+b.a,0)/g.length,mk=g.reduce((a,b)=>a+b.k,0)/g.length;
+    s+=`<text x="${X(Math.min(ma,88))}" y="${Y(mk)-12}" text-anchor="middle" font-weight="800" font-size="14" fill="${COL[w]}" stroke="var(--panel)" stroke-width="4" paint-order="stroke">${w}</text>`});
+  if(me.length){const p=me[me.length-1];s+=`<text x="${X(p.a)+(p.a>85?-10:10)}" y="${Y(p.k)+4}" text-anchor="${p.a>85?'end':'start'}" font-weight="800" font-size="14" fill="var(--acc)" stroke="var(--panel)" stroke-width="4" paint-order="stroke">kamu</text>`}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  const yd=bots.filter(b=>b.who==='dermawan'&&b.a>=15&&b.a<45),oe=bots.filter(b=>b.who==='egois'&&b.a>=75),r=corr(bots.map(b=>b.a),bots.map(b=>b.k)),avg=a=>Math.round(a.reduce((p,b)=>p+b.k,0)/a.length);
+  let cap=`Dari ${bots.length} kehidupan simulasi, korelasi umur dengan karma hanya r = ${r.toFixed(2)}. `;
+  if(yd.length&&oe.length)cap+=`Dermawan yang wafat di usia 15–44 (${yd.length} orang) rata-rata berkarma ${avg(yd)}; egois yang hidup sampai 75 tahun lebih (${oe.length} orang) rata-rata ${avg(oe)}.`;
+  if(mine.length)cap+=` Kamu sudah menjalani ${mine.length} kehidupan.`;
+  $('scCap').textContent=cap;
+}
+function map(){
+  const flags=[...new Set(CARDS.flatMap(c=>c.need||[]))];
+  $('map').innerHTML=flags.map(f=>{
+    const from=CARDS.flatMap(c=>c.o.filter(o=>[].concat(o.set||[]).includes(f)).map(o=>`${c.n}: ${o.t}`));
+    if(f==='menikah')from.push('Jodoh tiba: menerima');
+    const to=CARDS.filter(c=>(c.need||[]).includes(f)).map(c=>c.n);
+    return `<div class="br"><div>${from.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><span class="fl">${FL[f]||f}</span><div>${to.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+function render(){sky();card();stats()}
+function act(i){
+  const wasDead=!!st.dead;choose(st,i);
+  if(!wasDead&&st.dead){mine.push({a:st.dead.a,k:st.dead.final});save();scatter()}
+  render();
+}
+$('card').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='again'){st=newLife();render();$('card').scrollIntoView({block:'nearest'});return}
+  act(+b.dataset.i);
+});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='1'||e.key==='2'){const b=document.querySelector(`#card [data-i="${+e.key-1}"]`);if(b)b.click()}});
+$('resim').addEventListener('click',()=>{simAll();scatter()});
+function start(d){
+  st=d&&d.st&&d.st.v===4?d.st:newLife();
+  simAll();map();render();scatter();
+  const ro=new ResizeObserver(()=>{sky();scatter()});ro.observe($('sky'));ro.observe($('sc'));
+}
+window.claude?.hot?.snapshot?.(()=>({st}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
